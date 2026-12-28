@@ -1,0 +1,8 @@
+{
+  "extensionName": {
+    "message": "复旦评教助手（非官方）"
+  },
+  "extensionDescription": {
+    "message": "连续预填复旦研究生评教问卷，支持手动提交或倒计时自动提交、后台运行开关、暂停和剩余数量提示。"
+  }
+}

@@ -1,4 +1,4 @@
-# Microsoft Edge 扩展商店上架材料包（v1.2.1）
+# Microsoft Edge 扩展商店上架材料包（v1.2.2）
 
 本文件包含发布到 **Microsoft Edge Add-ons（微软合作伙伴中心 / Partner Center）** 所需的全部现成文案、隐私选项勾选清单、审核测试备注，以及匿名推送 GitHub 的参考命令。
 
@@ -14,7 +14,7 @@ git init -b main
 git config user.name "biyan51"
 git config user.email "317983084+biyan51@users.noreply.github.com"
 git add .
-git commit -m "chore: release v1.2.1"
+git commit -m "chore: release v1.2.2"
 git remote add origin https://github.com/biyan51/fudan-eval-helper.git
 git push -u origin main
 ```
@@ -30,8 +30,8 @@ git push -u origin main
 访问 **Microsoft Partner Center**（Edge 扩展个人开发者注册**免费**），新建扩展后按以下清单逐项上传/粘贴：
 
 ### 1. 上传扩展包（Packages）
-- 上传文件：`outputs/fudan-eval-v1.2.1-edge-store.zip`
-- 校验要点：压缩包**根目录**直接包含 `manifest.json`、`assistant.js`、`LICENSE` 与 `icons/`（无外层冗余文件夹，已打包验证）。
+- 上传文件：`outputs/fudan-eval-v1.2.2-edge-store.zip`
+- 校验要点：压缩包**根目录**直接包含 `manifest.json`、`assistant.js`、`LICENSE` 、`_locales/` 与 `icons/`（无外层冗余文件夹，已打包验证）。
 
 ### 2. 属性与隐私（Properties & Privacy）
 - **类别（Category）**：`Productivity`（效率）
@@ -77,7 +77,7 @@ git push -u origin main
 - **搜索关键字（Search terms，最多 7 个）**：
   `复旦`, `评教`, `课程评价`, `研究生`, `问卷助手`, `Fudan`, `自动预填`
 
-### English（en-US，可选但建议填写以便审核员理解）
+### 英文参考译文（当前包仅声明简体中文）
 
 - **Short description**:
   > Unofficial local helper for Fudan University graduate course evaluation forms. Supports two-tier pre-filling, manual or countdown submit, and zero data collection.
@@ -120,7 +120,7 @@ This extension only activates on Fudan University's internal graduate course eva
 
 3. Safe User-Controlled Design:
 - Default mode is Manual Submit (`手动提交`): the extension only assists with pre-filling unanswered 6-option radio buttons after the user clicks "Start", and the user reviews and submits manually.
-- Auto-submit mode (`自动提交`) is strictly opt-in, displays an explicit `window.confirm` warning before starting, counts down visibly (3s/5s/10s, default 10s), pauses automatically when switching tabs by default, and halts immediately without retrying upon any unexpected DOM change or error alert.
+- Auto-submit mode (`自动提交`) is strictly opt-in, displays an explicit `window.confirm` warning before starting, counts down visibly (3s/5s/10s, default 10s), pauses automatically when switching tabs by default, and stops without retrying if it detects a changed confirmation prompt, a disabled confirmation button or a recognized submission error.
 
 4. How to Verify Locally Without Campus Login:
 You can verify the UI and complete workflow using any local HTML mock or intercepted response served under the matching path `https://yzsfwapp.fudan.edu.cn/gsapp/sys/wspjappfudan/demo` containing 6-option radio groups labeled 完全同意 / 基本同意 / 部分同意 / 基本不同意 / 完全不同意 / 说不清 and a submit button labeled 提交.

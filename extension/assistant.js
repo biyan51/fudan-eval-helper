@@ -108,6 +108,17 @@
   };
   const progress=ui.querySelector('#progress');
   let timer, phase, previous, deadline, paused, original, target, doc, confirmed, confirmDeadline, remaining, returnStart, settled;
+  let pending;
+  const dialogs='dialog[open],[role=dialog],[role=alertdialog],.bh-dialog,.bh-dialog-con,.bh-dialog-center,.bh-modal,.jqx-window,.layui-layer-dialog,.modal,.messager-window';
+  const errors=/失败|错误|异常|未填|未选|必填|请填写|请补充|请先选择|不能为空|不完整|重复提交/;
+  function hasError() {
+    for (const root of new Set([document,doc])) {
+      if (!root || !root.defaultView) continue;
+      const notices=root.querySelectorAll(dialogs+',[role=alert],.alert-danger,.error,.toast-error');
+      if ([...notices].some(e=>visible(e) && !e.contains(target) && errors.test(clean(e.innerText)))) return true;
+    }
+    return false;
+  }
   function lock(active) {
     start.disabled=active;
     stop.disabled=pause.disabled=!active;
@@ -174,16 +185,24 @@
   }
   // 只处理明确询问是否提交的网页对话框；出现后停留 3 秒便于核对总分。原生弹窗由用户处理。
   function confirmation() {
-    const matches=[...doc.querySelectorAll('dialog[open],[role=dialog],[role=alertdialog],.bh-dialog,.bh-dialog-con,.bh-dialog-center,.bh-modal,.jqx-window,.layui-layer-dialog,.modal,.messager-window')]
+    const matches=[...doc.querySelectorAll(dialogs)]
       .filter(d=>visible(d) && !d.contains(target) && d.innerText.length<=220 &&
         /(?:是否|确认|确定).{0,10}提交|提交后.{0,12}(?:确认|继续|确定)/.test(clean(d.innerText)) &&
         !/失败|错误|异常|未填|未选|删除|撤销|重新提交|重复/.test(d.innerText));
     const top=matches.filter(d=>!matches.some(o=>o!==d && o.contains(d)));
-    if (top.length!==1) { confirmDeadline=0; return false; }
-    const yes=buttons(top[0],/^(确定|确认|是|确认提交|提交|好的)$/);
-    if (yes.length!==1) { confirmDeadline=0; return false; }
+    const dialog=top.length===1 ? top[0] : null;
+    const yes=dialog ? buttons(dialog,/^(确定|确认|是|确认提交|提交|好的)$/) : [];
+    const text=dialog && dialog.innerText;
+    // 确认一旦开始，变化或失效即停止，不续期、不重试。
+    if (pending && (pending.dialog!==dialog || pending.text!==text ||
+        yes.length!==1 || pending.button!==yes[0])) {
+      finish('确认框、内容或按钮发生变化，已停止，请手动核对。');
+      return true;
+    }
+    if (!dialog || yes.length!==1) return false;
     const now=Date.now();
-    if (!confirmDeadline) {
+    if (!pending) {
+      pending={dialog,button:yes[0],text};
       confirmDeadline=now+3000;
       deadline=now+15000;
     }
@@ -214,13 +233,13 @@
         confirmDeadline=0;
         deadline=Date.now()+15000;
         status('已点击提交，等待总分确认框。请勿重复提交。');
+        pending=null;
         target.click();
         return;
       }
+      if ((phase==='sending' || phase==='returning') && hasError())
+        return finish('网页提示错误，已停止。请核对提交状态。');
       if (phase==='sending') {
-        if ([...doc.querySelectorAll('[role=alert],.alert-danger,.bh-dialog,.bh-dialog-con,.bh-dialog-center,.bh-modal,.jqx-window,.layui-layer-dialog,.error,.toast-error')]
-          .some(e=>visible(e) && !e.contains(target) && /失败|错误|异常|未填|未选|必填|请填写/.test(e.innerText)))
-          return finish('网页提示错误，已停止。请核对提交状态。');
         if (!confirmed && confirmation()) return;
         if (!rows.length) {
           phase='returning';
@@ -277,6 +296,7 @@
     const bgMsg = bg.checked ? '已开启允许后台运行，建议独立窗口运行且勿最小化。' : '切换标签页会自动暂停。';
     if (auto.checked && !window.confirm('开启连续自动提交？每份问卷预填后倒计时 ' + sec + ' 秒点击提交，弹出总分确认框后再停留 3 秒正式确认，提交后可能无法撤回。两档不同会逐题随机选择。' + bgMsg + '请按真实体验核对，必要时暂停。')) return;
     lock(true);
+    doc=null; target=null; pending=null;
     phase='initial';
     previous=0;
     count(null);
