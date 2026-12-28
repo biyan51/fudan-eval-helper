@@ -1,4 +1,4 @@
-# Microsoft Edge 扩展商店上架材料包（v1.2.0）
+# Microsoft Edge 扩展商店上架材料包（v1.2.1）
 
 本文件包含发布到 **Microsoft Edge Add-ons（微软合作伙伴中心 / Partner Center）** 所需的全部现成文案、隐私选项勾选清单、审核测试备注，以及匿名推送 GitHub 的参考命令。
 
@@ -14,7 +14,7 @@ git init -b main
 git config user.name "biyan51"
 git config user.email "317983084+biyan51@users.noreply.github.com"
 git add .
-git commit -m "chore: initial open-source release v1.2.0"
+git commit -m "chore: release v1.2.1"
 git remote add origin https://github.com/biyan51/fudan-eval-helper.git
 git push -u origin main
 ```
@@ -30,7 +30,7 @@ git push -u origin main
 访问 **Microsoft Partner Center**（Edge 扩展个人开发者注册**免费**），新建扩展后按以下清单逐项上传/粘贴：
 
 ### 1. 上传扩展包（Packages）
-- 上传文件：`outputs/fudan-eval-v1.2.0-edge-store.zip`
+- 上传文件：`outputs/fudan-eval-v1.2.1-edge-store.zip`
 - 校验要点：压缩包**根目录**直接包含 `manifest.json`、`assistant.js`、`LICENSE` 与 `icons/`（无外层冗余文件夹，已打包验证）。
 
 ### 2. 属性与隐私（Properties & Privacy）

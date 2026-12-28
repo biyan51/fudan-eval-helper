@@ -179,21 +179,25 @@
         /(?:是否|确认|确定).{0,10}提交|提交后.{0,12}(?:确认|继续|确定)/.test(clean(d.innerText)) &&
         !/失败|错误|异常|未填|未选|删除|撤销|重新提交|重复/.test(d.innerText));
     const top=matches.filter(d=>!matches.some(o=>o!==d && o.contains(d)));
-    if (top.length!==1) { confirmDeadline=0; return; }
+    if (top.length!==1) { confirmDeadline=0; return false; }
     const yes=buttons(top[0],/^(确定|确认|是|确认提交|提交|好的)$/);
-    if (yes.length!==1) { confirmDeadline=0; return; }
+    if (yes.length!==1) { confirmDeadline=0; return false; }
     const now=Date.now();
     if (!confirmDeadline) {
       confirmDeadline=now+3000;
-      deadline=Math.max(deadline,confirmDeadline+12000);
+      deadline=now+15000;
     }
     const left=Math.ceil((confirmDeadline-now)/1000);
-    if (left>0) return status('已弹出总分确认框，停留 '+left+' 秒后确认提交。可暂停核对。');
+    if (left>0) {
+      status('已弹出总分确认框，停留 '+left+' 秒后确认提交。可暂停核对。');
+      return true;
+    }
     confirmed=true;
     confirmDeadline=0;
     deadline=now+15000;
     status('已点击确认，等待返回列表。');
     yes[0].click();
+    return true;
   }
   function tick() {
     if (paused || !timer || (document.hidden && !bg.checked)) return;
@@ -214,14 +218,21 @@
         return;
       }
       if (phase==='sending') {
-        if (Date.now()>deadline) return finish('未确认提交结果，已停止且不会重试。请检查网站提示。');
         if ([...doc.querySelectorAll('[role=alert],.alert-danger,.bh-dialog,.bh-dialog-con,.bh-dialog-center,.bh-modal,.jqx-window,.layui-layer-dialog,.error,.toast-error')]
           .some(e=>visible(e) && !e.contains(target) && /失败|错误|异常|未填|未选|必填|请填写/.test(e.innerText)))
           return finish('网页提示错误，已停止。请核对提交状态。');
-        if (!confirmed) confirmation();
-        if (rows.length) return;
+        if (!confirmed && confirmation()) return;
+        if (!rows.length) {
+          phase='returning';
+          returnStart=Date.now();
+          deadline=returnStart+8000;
+          settled=0;
+          return;
+        }
+        if (Date.now()>deadline) return finish('未确认提交结果，已停止且不会重试。请检查网站提示。');
+        return;
       }
-      if (phase==='review'||phase==='sending') {
+      if (phase==='review') {
         if (rows.length) return;
         phase='returning';
         returnStart=Date.now();
